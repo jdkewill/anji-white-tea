@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安吉白茶·白叶一号价格指数</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+            background-color: #F5F5DC;
+            color: #333333;
+            line-height: 1.8;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 导航栏 */
+        .navbar {
+            background: linear-gradient(to bottom, rgba(245, 245, 220, 0.95), rgba(245, 245, 220, 0.85));
+            padding: 20px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(44, 95, 45, 0.1);
+        }
+        
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2C5F2D;
+            letter-spacing: 2px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #333333;
+            font-size: 16px;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-links a:hover {
+            color: #2C5F2D;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #2C5F2D;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        /* 头部大图区域 */
+        .hero {
+            margin-top: 80px;
+            position: relative;
+            height: 500px;
+            overflow: hidden;
+        }
+        
+        .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.4));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hero-text {
+            text-align: center;
+            color: #F5F5DC;
+        }
+        
+        .hero-text h1 {
+            font-size: 48px;
+            font-weight: 300;
+            letter-spacing: 8px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .hero-text p {
+            font-size: 18px;
+            letter-spacing: 4px;
+            opacity: 0.9;
+        }
+        
+        /* 茶叶暗纹装饰 */
+        .leaf-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 95 C20 75, 10 40, 50 5 C90 40, 80 75, 50 95 Z' fill='none' stroke='%232C5F2D' stroke-width='0.5' opacity='0.05'/%3E%3C/svg%3E");
+            background-size: 80px 80px;
+        }
+        
+        /* 通用板块样式 */
+        .section {
+            padding: 80px 0;
+            position: relative;
+        }
+        
+        .section-title {
+            font-size: 36px;
+            font-weight: 400;
+            color: #2C5F2D;
+            text-align: center;
+            margin-bottom: 15px;
+            letter-spacing: 4px;
+        }
+        
+        .section-subtitle {
+            width: 80px;
+            height: 3px;
+            background-color: #2C5F2D;
+            margin: 0 auto 50px;
+        }
+        
+        /* 品种介绍 */
+        .variety-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        
+        .variety-text h3 {
+            font-size: 24px;
+            color: #2C5F2D;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+        
+        .variety-text p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .highlight {
+            color: #2C5F2D;
+            font-weight: 500;
+        }
+        
+        .variety-image {
+            position: relative;
+        }
+        
+        .variety-image img {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(44, 95, 45, 0.15);
+        }
+        
+        .image-caption {
+            text-align: center;
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 产区分布 */
+        .origin-content {
+            text-align: center;
+        }
+        
+        .origin-intro {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            font-size: 16px;
+            line-height: 2;
+        }
+        
+        .origin-map {
+            margin: 40px 0;
+            position: relative;
+            background: #fff;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        
+        .map-placeholder {
+            width: 100%;
+            max-width: 600px;
+            height: 400px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #f8f9f5 0%, #e8ede5 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .map-placeholder::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 280px;
+            background: rgba(44, 95, 45, 0.1);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+        }
+        
+        .map-marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .map-marker:hover {
+            transform: scale(1.3);
+        }
+        
+        .marker-xilong { background: #2C5F2D; top: 30%; left: 45%; }
+        .marker-kuntong { background: #4a7c4b; top: 25%; left: 55%; }
+        .marker-dipu { background: #6b9a6c; top: 40%; left: 50%; }
+        
+        .marker-label {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            white-space: nowrap;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .origin-tags {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .origin-tag {
+            background: #fff;
+            padding: 15px 30px;
+            border-radius: 30px;
+            border: 1px solid rgba(44, 95, 45, 0.2);
+            font-size: 15px;
+            color: #2C5F2D;
+            transition: all 0.3s ease;
+        }
+        
+        .origin-tag:hover {
+            background: #2C5F2D;
+            color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(44, 95, 45, 0.2);
+        }
+        
+        /* 价格指数 */
+        .price-index {
+            background: #fff;
+            margin: 0 -20px;
+            padding: 80px 40px;
+        }
+        
+        .trend-desc {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+        
+        .chart-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #F5F5DC;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        /* 价格区间 */
+        .price-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .price-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(44, 95, 45, 0.1);
+        }
+        
+        .price-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(44, 95, 45, 0.15);
+        }
+        
+        .price-card.highlighted {
+            background: linear-gradient(135deg, #f0f5f0 0%, #e5ede5 100%);
+            border: 2px solid rgba(44, 95, 45, 0.3);
+        }
+        
+        .card-level {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .card-title {
+            font-size: 20px;
+            color: #2C5F2D;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .card-price {
+            font-size: 28px;
+            color: #c75146;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .card-price span {
+            font-size: 14px;
+            color: #999;
+            font-weight: 400;
+        }
+        
+        .card-desc {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .price-note {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            font-style: italic;
+        }
+        
+        /* 页脚 */
+        .footer {
+            background: #2C5F2D;
+            color: #F5F5DC;
+            padding: 60px 0 40px;
+            text-align: center;
+        }
+        
+        .footer-quote {
+            font-size: 20px;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .footer-copy {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(245, 245, 220, 0.2);
+        }
+        
+        /* 占位图样式 */
+        .placeholder-img {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #e8ede5 0%, #d5ddd2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2C5F2D;
+            font-size: 14px;
+            border-radius: 8px;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .price-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero-text h1 {
+                font-size: 32px;
+            }
+            
+            .variety-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .price-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .origin-tags {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body class="leaf-pattern">
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo">安吉白茶·白叶一号</div>
+                <ul class="nav-links">
+                    <li><a href="#variety">品种介绍</a></li>
+                    <li><a href="#origin">核心产区</a></li>
+                    <li><a href="#index">价格指数</a></li>
+                    <li><a href="#price">价格区间</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 头部大图 -->
+    <section class="hero">
+        <div class="hero-overlay">
+            <div class="hero-text">
+                <h1>安吉白茶</h1>
+                <p>清晨云雾缭绕的茶园 · 北纬30度的自然馈赠</p>
+            </div>
+        </div>
+        <svg class="hero-image" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#c5d5d8"/>
+                    <stop offset="50%" style="stop-color:#d8e4d0"/>
+                    <stop offset="100%" style="stop-color:#e8ede5"/>
+                </linearGradient>
+                <linearGradient id="teaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#4a7c4b"/>
+                    <stop offset="100%" style="stop-color:#2C5F2D"/>
+                </linearGradient>
+            </defs>
+            <!-- 天空背景 -->
+            <rect width="1200" height="500" fill="url(#skyGradient)"/>
+            <!-- 远山 -->
+            <path d="M0,350 Q300,200 600,300 T1200,280 L1200,500 L0,500 Z" fill="#9ab899" opacity="0.6"/>
+            <path d="M0,400 Q400,280 800,350 T1200,320 L1200,500 L0,500 Z" fill="#6b9a6c" opacity="0.7"/>
+            <!-- 茶园梯田 -->
+            <path d="M0,450 Q300,420 600,440 T1200,430 L1200,500 L0,500 Z" fill="url(#teaGradient)"/>
+            <path d="M0,480 Q400,460 800,470 T1200,465 L1200,500 L0,500 Z" fill="#1e4520"/>
+            <!-- 云雾 -->
+            <ellipse cx="200" cy="150" rx="150" ry="40" fill="#fff" opacity="0.4"/>
+            <ellipse cx="800" cy="100" rx="200" ry="50" fill="#fff" opacity="0.3"/>
+            <ellipse cx="1000" cy="180" rx="120" ry="30" fill="#fff" opacity="0.35"/>
+        </svg>
+    </section>
+
+    <!-- 品种介绍 -->
+    <section id="variety" class="section">
+        <div class="container">
+            <h2 class="section-title">白叶一号·茶中珍品</h2>
+            <div class="section-subtitle"></div>
+            <div class="variety-content">
+                <div class="variety-text">
+                    <h3>低温敏感型珍稀茶树</h3>
+                    <p><span class="highlight">白叶一号</span>是安吉白茶的特有品种，属于"低温敏感型"茶树。每年春季，当气温低于23℃时，茶树嫩叶因叶绿素合成受阻而呈现独特的<span class="highlight">玉白色</span>，叶脉却保持翠绿，形成"叶白脉绿"的奇观。</p>
+                    <p>这种特殊的白化现象使得茶叶中<span class="highlight">氨基酸含量高达5-7%</span>，是普通绿茶的2-3倍，而茶多酚含量相对较低，造就了安吉白茶<span class="highlight">鲜爽甘醇、不苦不涩</span>的独特口感。</p>
+                    <p>冲泡后的白叶一号，叶片舒展，形如凤羽，汤色鹅黄明亮，香气清雅持久，入口鲜爽回甘，被誉为"茶中白富美"。</p>
+                </div>
+                <div class="variety-image">
+                    <div class="placeholder-img">
+                        <span>🍃 白叶一号鲜茶叶特写<br>（玉白色质感，白化度高）</span>
+                    </div>
+                    <p class="image-caption">白叶一号春季嫩芽 —— 叶白脉绿，形如凤羽</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 产区分布 -->
+    <section id="origin" class="section" style="background: #fff;">
+        <div class="container">
+            <h2 class="section-title">原产地·核心小产区</h2>
+            <div class="section-subtitle"></div>
+            <div class="origin-content">
+                <p class="origin-intro">
+                    安吉白茶核心产区位于<span class="highlight">浙江省湖州市安吉县</span>，地处天目山北麓，境内群山起伏，云雾缭绕。其中<span class="highlight">溪龙乡、昆铜乡、递铺镇</span>为三大核心产区，受"天目山"和"龙王山"形成的特有"袋形"气候影响，昼夜温差大，空气湿润，孕育出独一无二的安吉白茶品质。
+                </p>
+                <div class="origin-map">
+                    <div class="map-placeholder">
+                        <div class="map-marker marker-xilong">
+                            <span class="marker-label">溪龙乡</span>
+                        </div>
+                        <div class="map-marker marker-kuntong">
+                            <span class="marker-label">昆铜乡</span>
+                        </div>
+                        <div class="map-marker marker-dipu">
+                            <span class="marker-label">递铺镇</span>
+                        </div>
+                        <span style="color: #2C5F2D; font-size: 18px;">📍 安吉县核心产区分布</span>
+                    </div>
+                </div>
+                <div class="origin-tags">
+                    <div class="origin-tag">🌿 溪龙乡 —— 万亩茶园</div>
+                    <div class="origin-tag">🏔️ 昆铜乡 —— 高山云雾</div>
+                    <div class="origin-tag">⭐ 递铺镇 —— 精品荟萃</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 价格指数 -->
+    <section id="index" class="section price-index">
+        <div class="container">
+            <h2 class="section-title">2024-2025年市场价格指数走势</h2>
+            <div class="section-subtitle"></div>
+            <p class="trend-desc">受气候与市场需求影响，2025年头采茶价格指数稳中有升</p>
+            <div class="chart-container">
+                <canvas id="priceChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- 价格区间 -->
+    <section id="price" class="section">
+        <div class="container">
+            <h2 class="section-title">市场指导价·按品级划分</h2>
+            <div class="section-subtitle"></div>
+            <div class="price-cards">
+                <div class="price-card highlighted">
+                    <div class="card-level">头采/开园茶</div>
+                    <div class="card-title">头采精品</div>
+                    <div class="card-price">1200-2000<span>元/斤</span></div>
+                    <div class="card-desc">芽头肥壮，匀齐<br>白化度高，产量稀少</div>
+                </div>
+                <div class="price-card">
+                    <div class="card-level">明前茶</div>
+                    <div class="card-title">明前特级</div>
+                    <div class="card-price">800-1200<span>元/斤</span></div>
+                    <div class="card-desc">一芽一叶，形如兰蕙<br>滋味鲜爽，品质上乘</div>
+                </div>
+                <div class="price-card">
+                    <div class="card-level">雨前茶</div>
+                    <div class="card-title">雨前一级</div>
+                    <div class="card-price">400-800<span>元/斤</span></div>
+                    <div class="card-desc">一芽二叶，叶张稍大<br>性价比高，日常首选</div>
+                </div>
+                <div class="price-card highlighted">
+                    <div class="card-level">高山茶</div>
+                    <div class="card-title">高山白叶</div>
+                    <div class="card-price">600-1000<span>元/斤</span></div>
+                    <div class="card-desc">产自海拔600米以上<br>香气高扬，山野韵味</div>
+                </div>
+            </div>
+            <p class="price-note">* 价格仅供参考，实际交易以实时行情为准</p>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-quote">"一缕茶香，源自北纬30度的自然馈赠"</p>
+            <p class="footer-copy">安吉白茶产业大数据中心 发布</p>
+        </div>
+    </footer>
+
+    <script>
+        // 价格指数图表
+        const ctx = document.getElementById('priceChart').getContext('2d');
+        const priceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['2月15日', '3月1日', '3月15日', '4月1日', '4月15日'],
+                datasets: [{
+                    label: '价格指数',
+                    data: [80, 150, 130, 110, 100],
+                    borderColor: '#2C5F2D',
+                    backgroundColor: 'rgba(44, 95, 45, 0.1)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#2C5F2D',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(44, 95, 45, 0.9)',
+                        titleColor: '#F5F5DC',
+                        bodyColor: '#F5F5DC',
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return '价格指数: ' + context.parsed.y;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#666',
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    y: {
+                        min: 0,
+                        max: 180,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#666',
+                            font: {
+                                size: 12
+                            },
+                            stepSize: 30
+                        },
+                        title: {
+                            display: true,
+                            text: '价格指数（基数=100）',
+                            color: '#2C5F2D',
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
